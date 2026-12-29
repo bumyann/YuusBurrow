@@ -87,8 +87,7 @@ nav .on{background:none;color:inherit;box-shadow:0 4px var(--accent)}
 .scene .books{background-image:var(--books);width:31%;aspect-ratio:3;bottom:-.4vw;left:-2.5%}
 .scene .nap{background-image:url(pixel/bunny-gingham.png);width:23%;aspect-ratio:2;right:-4%;bottom:-4.4vw;z-index:1}
 .scene{overflow-x:clip}
-.scene h1{background-image:var(--logo);width:44%;aspect-ratio:3;top:41%;transform:translateY(-50%)}
-.scene strong{background:var(--sheet);padding:0 9px;border-radius:4px;position:absolute;top:68%;font-size:clamp(10px,1.23vw,22px);text-shadow:0 1px 4px var(--sheet)}
+.scene h1{background-image:var(--logo);width:44%;aspect-ratio:3;top:50%;transform:translateY(-50%)}
 main{box-shadow:0 4px var(--edge),inset 0 0 0 2px var(--hi),0 8px 12px #10104142}
 #overview{background:var(--clouds) top right/23% auto no-repeat}
 .details{min-width:0}
@@ -115,8 +114,7 @@ footer{position:relative;margin-top:auto;padding:7vw 0 3vw;text-align:center;tex
 footer:before{content:'';position:absolute;inset:0 0 39%;background:url(pixel/bunny-footer.png) center/contain no-repeat}
 @media(max-width:700px){
  .scene{height:31vw;min-height:116px}
- .scene h1{width:68%;top:43%}
- .scene strong{font-size:clamp(8px,2.1vw,12px);top:65%}
+ .scene h1{width:68%}
  .scene .books{width:36%;left:-3%}
  .scene .nap{width:31%;right:-6%;bottom:-6vw}
  footer{padding:60px 0 22px}

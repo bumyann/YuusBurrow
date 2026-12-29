@@ -20,7 +20,7 @@ const resources=[
   label:'Companion worksheet',file:'scene-notes.txt',
   guide:'Copy these scene notes into your writing workspace. Fill in the viewpoint, the last meaningful change and one detail the narrator should hold back. This download contains only the worksheet.',
   log:'The preset has no published build here yet. The scene notes are available separately.'},
- {id:'tools',group:'Tools',name:'Tools index',html:'<h1>Tools</h1>'},
+ {id:'tools',group:'Tools',name:'Tools Index',html:'<h1>Tools</h1>'},
  {id:'loreos',group:'Tools',name:'LoreOS',kind:'Creative workspace',
   desc:'Keep characters, lorebooks, prompts, presets and notes together in your browser. No account required. Your work stays on your device.',
   url:'https://loreos.net/',action:'Open LoreOS',label:'Workspace link',sample:'https://loreos.net/',file:'Web app',
@@ -72,7 +72,7 @@ const isIndex=r=>r.html&&!r.parent
 function book(r){
  const shelf=$('#overview .shelf').cloneNode(true)
  const box=shelf.querySelector('.book')
- const title=isIndex(r)?'/index':r.name
+ const title=isIndex(r)?'Index':r.name
  const spine=box.querySelector('b')
  spine.textContent=title
  spine.style.fontSize=Math.min(12,170/title.length)+'cqw'
@@ -131,7 +131,7 @@ function introduction(page,r){
  scene.setAttribute('aria-hidden','true')
  page.append(scene,copy)
  $('#status').textContent=r.group
- $('#file').textContent='/index'
+ $('#file').textContent='Index'
 }
 const related={
  loreos:[['Staging ↗','https://bumyann.github.io/LoreOS/'],['Documentation ↗',github+'LoreOS#readme'],['GitHub ↗',github+'LoreOS']],
@@ -165,7 +165,7 @@ function showDocument(r){
  const actions=document.createElement('div')
  actions.className='actions'
  const parent=library.find(x=>x.id===r.parent)
- if(parent)button(actions,'‹ '+parent.name,()=>visit(parent.id),false)
+ if(parent)button(actions,'‹ '+(isIndex(parent)?'Index':parent.name),()=>visit(parent.id),false)
 
  const download=document.createElement('a')
  blob=URL.createObjectURL(new Blob([r.source],{type:'text/markdown;charset=utf-8'}))
@@ -226,7 +226,7 @@ function showDocument(r){
   p.replaceWith(box)
  }
  $('#status').textContent=r.group
- $('#file').textContent=isIndex(r)?'/index':download.download
+ $('#file').textContent=isIndex(r)?'Index':download.download
 }
 function render(){
  if(blob)URL.revokeObjectURL(blob)
@@ -235,7 +235,7 @@ function render(){
  const r=resources.find(x=>x.id===({card:"standalone-character-card",lore:"general-lorebook-entries"}[id]||id))||resources.find(x=>x.id==='faye')
  const available=r.html?['Overview']:r.log?tabs:tabs.slice(0,2)
  const tab=available.includes(part)?part:'Overview'
- document.title=r.name+' · BurrowLabs'
+ document.title=(isIndex(r)?r.group+' Index':r.name)+' · BurrowLabs'
  for(const sel of ['nav','#tree','#tabs'])$(sel).replaceChildren()
  for(const g of groups){
   const list=resources.filter(x=>x.group===g)
@@ -248,7 +248,7 @@ function render(){
   label.firstChild.textContent=g
   folder.append(label)
   function entry(item){
-   button(folder,isIndex(item)?'/index':item.name,()=>visit(item.id),item===r)
+   button(folder,isIndex(item)?'Index':item.name,()=>visit(item.id),item===r)
    folder.lastElementChild.prepend(icon('file'))
    if(item.parent==='faye-v2')folder.lastElementChild.className+=' child'
    if(search.value||item.id!=="faye-v2"||r.id===item.id||r.parent===item.id){
