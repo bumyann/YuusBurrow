@@ -64,9 +64,9 @@ function browse(open){
  $('#browse').setAttribute('aria-expanded',String(open))
 }
 $('#browse').onclick=()=>browse(!$('aside').classList.contains('open'))
-function visit(id,tab='Overview'){
+function visit(id,tab='Overview',section=''){
  browse(false)
- location.hash=id+'/'+tab
+ location.hash=id+'/'+tab+(section?'/'+encodeURIComponent(section):'')
 }
 const isIndex=r=>r.html&&!r.parent
 function book(r){
@@ -238,12 +238,44 @@ function showDocument(r){
  $('#status').textContent=r.group
  $('#file').textContent=isIndex(r)?'Index':download.download
 }
+const instructions={
+ prompts:'Open Prompts in the Explorer and choose a version. V2 includes prebuilt sets. Select Files on a small screen to open the Explorer.',
+ tools:'Choose a tool in the Explorer. Open its Overview for the website or download, or Guide for setup instructions. For Saucepan Seasoning, choose the edition that matches your chat app.',
+ templates:'Choose a template in the Explorer. Copy the sections you need or download the whole Markdown file. Replace the example fields in your own copy.',
+ 'faye-v1':'Choose one base prompt first. Add the modules you want below it. Use the section shortcuts to find each block in Overview.',
+ 'faye-v2':'Start with one base prompt or a prebuilt base set. Add a tracker set if you want status and commentary. Open Prebuilt Sets below to compare the options.',
+ 'persona-lorebook':'This template is still being written. For now, open Persona Card in Templates to outline a persona.'
+}
+function documentGuide(r){
+ const page=$('#page')
+ const title=document.createElement('h2')
+ title.textContent=(isIndex(r)?r.group:r.name)+' / Guide'
+ const help=document.createElement('p')
+ help.textContent=instructions[r.id]||(r.setType
+  ? r.setType==='Tracker Set'?'Add this tracker below your chosen base prompt. See Overview for the suggested pairing and the copyable block.'
+    :'Use this set as your base. Open Overview to copy it, then follow the suggested tracker link if you want status and commentary.'
+  :'Open Overview to copy a template block or download the full Markdown file. Keep any placeholders your chat app fills in automatically, such as {{user}}.')
+ page.append(title,help)
+ const links=document.createElement('div')
+ links.className='actions'
+ button(links,'Open overview',()=>visit(r.id),false)
+ const source=document.createElement('template')
+ source.innerHTML=r.html
+ if(!isIndex(r)){
+  for(const h of source.content.querySelectorAll('h2[id]')){
+   button(links,h.textContent,()=>visit(r.id,'Overview',h.id),false)
+  }
+ }
+ page.append(links)
+ $('#status').textContent=r.group
+ $('#file').textContent='Guide'
+}
 function render(){
  if(blob)URL.revokeObjectURL(blob)
 
- const [id,part]=location.hash.slice(1).split('/')
+ const [id,part,section]=location.hash.slice(1).split('/')
  const r=resources.find(x=>x.id===({card:"standalone-character-card",lore:"general-lorebook-entries"}[id]||id))||resources.find(x=>x.id==='faye')
- const available=r.html?[]:r.log?tabs:tabs.slice(0,2)
+ const available=r.log?tabs:tabs.slice(0,2)
  const tab=available.includes(part)?part:'Overview'
  document.title=(isIndex(r)?r.group+' Index':r.name)+' · BurrowLabs'
  for(const sel of ['#tree','#tabs'])$(sel).replaceChildren()
@@ -275,16 +307,28 @@ function render(){
   list.filter(item=>!item.parent).forEach(entry)
   $('#tree').append(folder)
  }
- document.querySelector('.tabs').classList.toggle('files-only',!available.length)
  for(const t of available){
   button($('#tabs'),t,()=>visit(r.id,t),tab===t)
   $('#tabs').lastElementChild.prepend(icon(t))
  }
- $('#reader').hidden=!r.html
+ $('#reader').hidden=!r.html||tab!=='Overview'
  $('#overview').hidden=!!r.html||tab!=='Overview'
  $('#page').hidden=tab==='Overview'
  $('#page').replaceChildren()
- if(r.html)return showDocument(r)
+ if(r.html){
+  if(tab==='Guide')return documentGuide(r)
+  showDocument(r)
+  if(section){
+   const target=[...$('#reader').querySelectorAll('h2[id]')].find(h=>encodeURIComponent(h.id)===section)
+   if(target){
+    target.tabIndex=-1
+    target.focus({preventScroll:true})
+    target.scrollIntoView()
+    return true
+   }
+  }
+  return
+ }
  for(const [tag,text] of [['h2',r.name+' / '+tab],['p',tab==='Guide'?r.guide:r.log]]){
   const node=document.createElement(tag);node.textContent=text;$('#page').append(node)
  }
@@ -333,7 +377,7 @@ function render(){
 }
 window.addEventListener('hashchange',()=>{
  search.value='';search.hidden=true;$('#project').open=true
- render()
- if($('main').getBoundingClientRect().top<0)$('main').scrollIntoView()
+ const jumped=render()
+ if(!jumped&&$('main').getBoundingClientRect().top<0)$('main').scrollIntoView()
 })
 render()
