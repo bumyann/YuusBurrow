@@ -125,7 +125,11 @@ function introduction(page,r){
   if(quote)copy.append(quote)
   for(const p of [...source.content.children].filter(node=>node.tagName==='P'))if(p.textContent.trim())copy.append(p)
  }
- page.append(book(r),copy)
+ const scene=document.createElement('div')
+ scene.className='index-scene'
+ scene.dataset.scene=r.id
+ scene.setAttribute('aria-hidden','true')
+ page.append(scene,copy)
  $('#status').textContent=r.group
  $('#file').textContent='/index'
 }

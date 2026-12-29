@@ -166,8 +166,29 @@ summary span{order:2}
 #reader code,#search{font-family:'Space Mono',monospace}
 #reader em{font-style:normal}
 #reader strong{color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px}
-#reader.intro{display:grid;grid-template-columns:32% minmax(0,1fr);gap:5%;align-items:center}
-#reader.intro .shelf{float:none;margin:0;width:100%}
+#reader.intro{display:block}
+.index-scene{
+ margin:0 auto 24px;
+ border:2px solid var(--edge);
+ border-radius:9px;
+ overflow:hidden;
+ background:linear-gradient(var(--hi),var(--soft) 24px);
+ box-shadow:0 3px var(--shade),inset 0 1px var(--hi)
+}
+.index-scene:before{
+ content:"";display:block;width:7px;height:7px;margin:8px 12px;border-radius:50%;
+ background:var(--edge);box-shadow:12px 0 var(--edge),24px 0 var(--edge)
+}
+.index-scene:after{
+ content:"";display:block;aspect-ratio:5.6;border-top:2px solid var(--edge);
+ background:url(pixel/index-scenes.png) center var(--row,0%) / auto 303% no-repeat
+}
+.index-scene[data-scene=tools]{--row:50%}
+.index-scene[data-scene=templates]{--row:100%}
+#tree{margin-left:11px;padding-left:13px;border-left:1px solid var(--edge)}
+#tree summary{position:relative}
+#tree summary:before,#tree summary:after{flex:none}
+#tree summary span:before{content:"";position:absolute;left:-13px;top:50%;width:12px;border-top:1px solid var(--edge)}
 #reader.intro h1{margin-top:0}
 #reader.intro blockquote{padding:12px 16px}
 #reader.intro blockquote p{margin:0}
@@ -176,7 +197,7 @@ summary span{order:2}
 #related a{text-decoration:underline}
 @media(max-width:620px){
  #reader.intro{display:block;font-size:14px}
- #reader.intro .shelf{width:46%;margin:0 auto 24px}
+ .index-scene:after{aspect-ratio:3}
 }
 @media(max-width:480px){
  nav button,#tabs button{font-size:11px}
