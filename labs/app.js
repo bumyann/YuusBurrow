@@ -36,7 +36,8 @@ const resources=[
   sample:'',file:'clean-notes.txt',label:'Paste your notes',
   guide:'Paste text into Overview. Copy or download to trim trailing spaces and reduce three or more line breaks to two. Paragraph breaks and indentation stay intact.',
   log:'First edition · Local plain-text cleanup, clipboard copy and text download.'},
- ...library.filter(x=>x.group==='Templates')
+ ...library.filter(x=>x.group==='Templates'),
+ {id:'themes',group:'Themes',name:'Themes Index',html:'<h1>Themes</h1>'}
 ]
 function theme(value){
  root.dataset.theme=value
@@ -110,7 +111,18 @@ function introduction(page,r){
  const heading=document.createElement('h1')
  heading.textContent=r.group
  copy.append(heading)
- if(r.id==='tools'){
+ if(r.id==='themes'){
+  const intro=document.createElement('p')
+  intro.textContent='A home for visual themes that change the look of your roleplay workspace.'
+  copy.append(intro)
+  for(const platform of ['Lumiverse','SillyTavern']){
+   const platformHeading=document.createElement('h2')
+   platformHeading.textContent=platform
+   const status=document.createElement('p')
+   status.textContent='No themes published yet.'
+   copy.append(platformHeading,status)
+  }
+ }else if(r.id==='tools'){
   const p=document.createElement('p')
   p.textContent='I make tools for people who write too much lore, keep too many tabs open and would rather be roleplaying than setting things up.'
   const quote=document.createElement('blockquote')
@@ -240,6 +252,7 @@ function showDocument(r){
  $('#file').textContent=isIndex(r)?'Index':download.download
 }
 const instructions={
+ themes:'Check the Themes overview for Lumiverse and SillyTavern releases. Each release will list its supported app and setup instructions.',
  prompts:'Open Prompts in the Explorer and choose a version. V2 includes prebuilt sets. Select Files on a small screen to open the Explorer.',
  tools:'Choose a tool in the Explorer. Open its Overview for the website or download, or Guide for setup instructions. For Saucepan Seasoning, choose the edition that matches your chat app.',
  templates:'Choose a template in the Explorer. Copy the sections you need or download the whole Markdown file. Replace the example fields in your own copy.',

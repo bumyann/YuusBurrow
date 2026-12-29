@@ -180,6 +180,7 @@ summary span{order:2}
  background:url(pixel/index-scenes.png) center var(--row,0%) / auto 303% no-repeat
 }
 .index-scene[data-scene=tools]{--row:50%}
+.index-scene[data-scene=themes]:after{background:var(--sky) center/cover no-repeat}
 .index-scene[data-scene=templates]{--row:100%}
 #tree{margin-left:11px;padding-left:13px;border-left:1px solid var(--edge)}
 #tree summary{position:relative}
@@ -210,7 +211,7 @@ summary span{order:2}
 
 #home h2{margin:0;font-size:clamp(21px,2.2vw,34px);text-shadow:0 2px var(--shade)}
 #home p{max-width:80ch;line-height:1.7}
-.collections{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:26px 0}
+.collections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:26px 0}
 .collections a{font-size:14px}
 .collections b{display:block;font:700 18px Silkscreen,monospace;margin:14px 0 6px}
 .collections .index-scene{display:block;margin:0}
