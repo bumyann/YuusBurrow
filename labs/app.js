@@ -49,7 +49,7 @@ $('#theme').onclick=()=>{
  theme(root.dataset.theme==='dark'?'light':'dark')
  try{localStorage.setItem('theme',root.dataset.theme)}catch{}
 }
-const tabs=['Overview','Guide','Changelog']
+const tabs=['Home','Overview','Guide','Changelog']
 const groups=[...new Set(resources.map(x=>x.group))]
 let draft='',blob
 function button(parent,name,fn,active){
@@ -87,6 +87,7 @@ function book(r){
  return shelf
 }
 const icons={
+ Home:'M2 11l10-9 10 9M5 9v12h5v-7h4v7h5V9',
  file:'M5 2h9l5 5v15H5z M14 2v6h5 M9 12h6m-6 4h6',
  Overview:'M2 3h20v14H2z M12 17v4m-5 0h10',
  Guide:'M12 6Q7 2 2 5v15q5-3 10 1 5-4 10-1V5q-5-3-10 1v15',
@@ -275,8 +276,8 @@ function render(){
 
  const [id,part,section]=location.hash.slice(1).split('/')
  const r=resources.find(x=>x.id===({card:"standalone-character-card",lore:"general-lorebook-entries"}[id]||id))||resources.find(x=>x.id==='faye')
- const available=r.log?tabs:tabs.slice(0,2)
- const tab=available.includes(part)?part:'Overview'
+ const available=r.log?tabs:tabs.slice(0,3)
+ const tab=!id?'Home':available.includes(part)?part:'Overview'
  document.title=(isIndex(r)?r.group+' Index':r.name)+' · BurrowLabs'
  for(const sel of ['#tree','#tabs'])$(sel).replaceChildren()
  for(const g of groups){
@@ -311,10 +312,17 @@ function render(){
   button($('#tabs'),t,()=>visit(r.id,t),tab===t)
   $('#tabs').lastElementChild.prepend(icon(t))
  }
+ $('#home').hidden=tab!=='Home'
  $('#reader').hidden=!r.html||tab!=='Overview'
  $('#overview').hidden=!!r.html||tab!=='Overview'
- $('#page').hidden=tab==='Overview'
+ $('#page').hidden=tab==='Overview'||tab==='Home'
  $('#page').replaceChildren()
+ if(tab==='Home'){
+  document.title='BurrowLabs · Yuu’s Burrow'
+  $('#status').textContent='Home'
+  $('#file').textContent='Overview · '+r.name
+  return
+ }
  if(r.html){
   if(tab==='Guide')return documentGuide(r)
   showDocument(r)
