@@ -88,9 +88,6 @@ function book(r){
 }
 const icons={
  file:'M5 2h9l5 5v15H5z M14 2v6h5 M9 12h6m-6 4h6',
- Prompts:'M2 4h20v16H2z M6 9l3 3-3 3m6 0h5',
- Tools:'M12 2l10 5v10l-10 5-10-5V7z M2 7l10 5 10-5M12 12v10',
- Templates:'M2 7l10-5 10 5-10 5z M2 12l10 5 10-5M2 17l10 5 10-5',
  Overview:'M2 3h20v14H2z M12 17v4m-5 0h10',
  Guide:'M12 6Q7 2 2 5v15q5-3 10 1 5-4 10-1V5q-5-3-10 1v15',
  search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l7 7',
@@ -246,14 +243,12 @@ function render(){
 
  const [id,part]=location.hash.slice(1).split('/')
  const r=resources.find(x=>x.id===({card:"standalone-character-card",lore:"general-lorebook-entries"}[id]||id))||resources.find(x=>x.id==='faye')
- const available=r.html?['Overview']:r.log?tabs:tabs.slice(0,2)
+ const available=r.html?[]:r.log?tabs:tabs.slice(0,2)
  const tab=available.includes(part)?part:'Overview'
  document.title=(isIndex(r)?r.group+' Index':r.name)+' · BurrowLabs'
- for(const sel of ['nav','#tree','#tabs'])$(sel).replaceChildren()
+ for(const sel of ['#tree','#tabs'])$(sel).replaceChildren()
  for(const g of groups){
   const list=resources.filter(x=>x.group===g)
-  button($('nav'),g,()=>visit(list[0].id),g===r.group)
-  $('nav').lastElementChild.prepend(icon(g))
   const folder=document.createElement('details')
   folder.open=g===r.group
   const label=document.createElement('summary')
@@ -280,6 +275,7 @@ function render(){
   list.filter(item=>!item.parent).forEach(entry)
   $('#tree').append(folder)
  }
+ document.querySelector('.tabs').classList.toggle('files-only',!available.length)
  for(const t of available){
   button($('#tabs'),t,()=>visit(r.id,t),tab===t)
   $('#tabs').lastElementChild.prepend(icon(t))

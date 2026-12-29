@@ -5,12 +5,12 @@ body{margin:0;background:radial-gradient(circle,#fff9 1px,transparent 2px) 0 0/9
 button,a{font:inherit;cursor:pointer;color:inherit;text-decoration:none}
 button{background:none;border:0}
 button:focus-visible,a:focus-visible{outline:3px solid #df498c;outline-offset:2px}
-header,nav,.tabs,#tabs,.actions,.bar,.snippet>div{display:flex;align-items:center;gap:10px}
+header,.tabs,#tabs,.actions,.bar,.snippet>div{display:flex;align-items:center;gap:10px}
 header,.bar,.snippet>div{justify-content:space-between;background:linear-gradient(var(--hi),var(--soft));padding:7px 3%;border-bottom:2px solid var(--edge)}
 header>a,h1,h2,small,footer{font-family:Silkscreen,monospace}
-nav button,#theme,.tabs button,.actions>*,#copy{background:linear-gradient(var(--hi),var(--soft));border:2px solid var(--edge);box-shadow:inset 1px 2px #fff9,inset -2px -3px #29205342,0 2px var(--shade);padding:6px 16px;border-radius:8px}
+#theme,.tabs button,.actions>*,#copy{background:linear-gradient(var(--hi),var(--soft));border:2px solid var(--edge);box-shadow:inset 1px 2px #fff9,inset -2px -3px #29205342,0 2px var(--shade);padding:6px 16px;border-radius:8px}
 button:hover,a:hover{filter:brightness(1.09);text-decoration:underline}
-nav .on,#tabs .on,#download,aside .on{color:#201638;background:linear-gradient(var(--glow),var(--accent))}
+#tabs .on,#download,aside .on{color:#201638;background:linear-gradient(var(--glow),var(--accent))}
 main{margin:0 auto;width:min(97%,1540px);border:3px solid var(--edge);border-radius:14px;box-shadow:0 5px var(--shade),inset 0 0 0 2px var(--hi);background:var(--soft);overflow:hidden}
 .tabs{padding:8px 0 6px 21%;border-bottom:2px solid var(--edge);background:linear-gradient(var(--shade),var(--hi),var(--soft))}
 #browse{display:none}
@@ -33,8 +33,8 @@ textarea{width:100%;height:140px;background:var(--sheet);color:inherit;display:b
 #page{min-height:310px;max-width:75ch}
 #page p{font:18px/1.7 'Space Mono',monospace}
 @media(max-width:850px){
- body{font-size:13px}header{flex-wrap:wrap}nav{order:3;width:100%;justify-content:center}
- nav button,.tabs button,.actions>*{padding:6px 8px}
+ body{font-size:13px}header{flex-wrap:wrap}
+ .tabs button,.actions>*{padding:6px 8px}
  .workspace{display:block}#browse{display:block}aside{display:none;border-bottom:2px solid var(--edge)}aside.open{display:block}
  .tabs{padding-left:6px;gap:4px}#tabs{gap:4px}.bar{font-size:10px}
 }
@@ -42,7 +42,7 @@ textarea{width:100%;height:140px;background:var(--sheet);color:inherit;display:b
  #overview{display:block}.shelf{float:left;width:36%;padding:6px 14px 16px 4px}
  .details p{font-size:15px}.actions,.snippet{clear:both}
  .tabs button{font-size:11px;padding:6px 4px}#kind{font-size:10px}
- .bar span:first-child{display:none}nav{gap:5px}nav button{font-size:12px}
+ .bar span:first-child{display:none}
 }
 [hidden]{display:none!important}
 #sample,#title,#tree button{overflow-wrap:anywhere}
@@ -77,8 +77,6 @@ aside .child{padding-left:24px;border-left:2px solid var(--edge)}
 body{min-height:100vh;display:flex;flex-direction:column}
 header>a{display:flex;align-items:center;font-size:clamp(16px,2vw,32px)}
 header>a:before{content:'';width:1.9em;height:1.65em;background:url(pixel/bunny-mascot.png) center/contain no-repeat}
-nav button{background:none;border:none;box-shadow:none;border-radius:0}
-nav .on{background:none;color:inherit;box-shadow:0 4px var(--accent)}
 .scene{position:relative;height:clamp(140px,14vw,310px);background:var(--sky) center bottom/cover;display:grid;place-items:center;align-content:center;padding-bottom:2vw;margin-bottom:1.2vw}
 .scene i,.scene h1{position:absolute;background:center/contain no-repeat;pointer-events:none;margin:0}
 .scene .vines{inset:0;overflow:hidden}
@@ -126,8 +124,8 @@ footer:before{content:'';position:absolute;inset:0 0 39%;background:url(pixel/bu
 
 /* Repository explorer */
 svg{width:1.32em;height:1.32em;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round;flex:none}
-nav button,#tabs button,#tree button,#rail button{display:flex;align-items:center;gap:.55em}
-nav button,#tabs button,aside{font:600 16px/1.3 'Space Mono',monospace}
+#tabs button,#tree button,#rail button{display:flex;align-items:center;gap:.55em}
+#tabs button,aside{font:600 16px/1.3 'Space Mono',monospace}
 #tabs button{border-radius:9px 9px 2px 2px;padding:7px 22px}
 aside{padding:0;background:linear-gradient(110deg,var(--soft),var(--sheet))}
 .explorer{padding:16px 9px;min-width:0}
@@ -147,16 +145,17 @@ summary span{order:2}
 #tree button.on{font-weight:700;box-shadow:inset 0 0 0 1px #db992e}
 #tree button:hover,summary:hover{outline:1px solid var(--edge);border-radius:5px}
 @media(min-width:851px){
+ .tabs.files-only{display:none}
  aside{display:grid;grid-template-columns:clamp(43px,4.2vw,64px) 1fr}
  .workspace{grid-template-columns:max(22%,245px) minmax(0,1fr)}
  .tabs{padding-left:max(22%,245px)}
 }
 @media(max-width:850px){
  aside.open{display:grid;grid-template-columns:48px minmax(0,1fr)}
- #tabs button,nav button{font-size:13px;padding:6px 8px}
+ #tabs button{font-size:13px;padding:6px 8px}
 }
 @media(max-width:480px){
- #tabs button,nav button{font-size:12px;padding:6px 4px;gap:4px}
+ #tabs button{font-size:12px;padding:6px 4px;gap:4px}
  #tabs svg{display:none}
 }
 
@@ -198,7 +197,7 @@ summary span{order:2}
  .index-scene:after{aspect-ratio:3}
 }
 @media(max-width:480px){
- nav button,#tabs button{font-size:11px}
+ #tabs button{font-size:11px}
 }
 
 #tree h3{font:700 13px/1.4 Silkscreen,monospace;margin:12px 0 3px 20px;border-bottom:1px solid var(--edge)}
