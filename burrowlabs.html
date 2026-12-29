@@ -12,14 +12,16 @@
 <main>
 <div class="tabs"><button id="browse" aria-expanded="false">Files</button><div id="tabs"></div></div>
 <div class="workspace">
-<aside><h2>Explorer</h2><div id="tree"></div></aside>
+<aside><div id="rail"></div><div class="explorer"><h2>Explorer</h2>
+<input id="search" type="search" placeholder="Find a file" aria-label="Find a file" hidden>
+<details id="project" open><summary><span>BurrowLabs</span></summary><div id="tree"></div></details></div></aside>
 <article>
 <section id="reader" hidden></section>
 <div id="overview">
 <div class="shelf"><div class="book" aria-hidden="true"><b></b><i></i></div></div>
 <div class="details"><small id="kind"></small><h2 id="title"></h2><p id="desc"></p>
 <div class="actions"><a id="download"></a><button id="guide">Guide ↗</button></div>
-<div class="snippet"><div><b id="label"></b><button id="copy">Copy</button></div><pre id="sample"></pre></div></div>
+<div id="related"></div><div class="snippet"><div><b id="label"></b><button id="copy">Copy</button></div><pre id="sample"></pre></div></div>
 </div>
 <section id="page" hidden></section>
 </article>

@@ -81,30 +81,88 @@ function book(r){
   r.group==='Prompts'&&r.id!=='faye'?'prompts':r.id
  return shelf
 }
+const icons={
+ file:'M5 2h9l5 5v15H5z M14 2v6h5 M9 12h6m-6 4h6',
+ Prompts:'M2 4h20v16H2z M6 9l3 3-3 3m6 0h5',
+ Tools:'M12 2l10 5v10l-10 5-10-5V7z M2 7l10 5 10-5M12 12v10',
+ Templates:'M2 7l10-5 10 5-10 5z M2 12l10 5 10-5M2 17l10 5 10-5',
+ Overview:'M2 3h20v14H2z M12 17v4m-5 0h10',
+ Guide:'M12 6Q7 2 2 5v15q5-3 10 1 5-4 10-1V5q-5-3-10 1v15',
+ search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l7 7',
+ branch:'M6 7v10m0-4c0-5 12 0 12-6M9 4a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 4a3 3 0 1 1-6 0 3 3 0 1 1 6 0M9 20a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ play:'M5 3l16 9-16 9z',
+ grid:'M2 2h8v8H2zM14 2h8v8h-8zM2 14h8v8H2zM14 14h8v8h-8z'
+}
+function icon(name){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+ svg.setAttribute('viewBox','0 0 24 24')
+ svg.setAttribute('aria-hidden','true')
+ const path=document.createElementNS(svg.namespaceURI,'path')
+ path.setAttribute('d',icons[name]||icons.file)
+ svg.append(path)
+ return svg
+}
+function introduction(page,r){
+ const copy=document.createElement('div')
+ const heading=document.createElement('h1')
+ heading.textContent=r.group
+ copy.append(heading)
+ if(r.id==='tools'){
+  const p=document.createElement('p')
+  p.textContent='I make tools for people who write too much lore, keep too many tabs open and would rather be roleplaying than setting things up.'
+  const quote=document.createElement('blockquote')
+  quote.textContent='Made for lazy people by lazy people.'
+  copy.append(p,quote)
+ }else{
+  const source=document.createElement('template')
+  source.innerHTML=r.html
+  const quote=source.content.querySelector('blockquote')
+  if(r.id==='templates'){
+   const p=document.createElement('p')
+   p.textContent='These are the starting points I use for character cards, example dialogues, personas and lorebooks.'
+   copy.append(p)
+  }
+  if(quote)copy.append(quote)
+  for(const p of [...source.content.children].filter(node=>node.tagName==='P'))if(p.textContent.trim())copy.append(p)
+ }
+ page.append(book(r),copy)
+ $('#status').textContent=r.group
+ $('#file').textContent='/index'
+}
+const related={
+ loreos:[['Staging ↗','https://bumyann.github.io/LoreOS/'],['Documentation ↗',github+'LoreOS#readme'],['GitHub ↗',github+'LoreOS']],
+ lumilauncher:[['GitHub ↗',github+'LumiLauncher']]
+}
+const rail=$('#rail')
+function railItem(name,label,action){
+ const b=document.createElement('button')
+ b.title=label;b.ariaLabel=label;b.onclick=action
+ b.append(icon(name));rail.append(b)
+}
+const search=$('#search')
+function filterTree(){
+ const term=search.value.trim().toLowerCase()
+ for(const folder of document.querySelectorAll('#tree details')){
+  for(const b of folder.querySelectorAll('button'))b.hidden=!b.textContent.toLowerCase().includes(term)
+  folder.open=term?!!folder.querySelector('button:not([hidden])'):!!folder.querySelector('.on')
+ }
+}
+search.oninput=()=>{$('#project').open=true;render();filterTree()}
+railItem('file','Explorer',()=>{search.hidden=true;search.value='';render();$('#project').open=true})
+railItem('search','Find a file',()=>{search.hidden=false;search.focus()})
+railItem('branch','Website source',()=>window.open(github+'YuusBurrow','_blank','noopener'))
+railItem('play','Featured resource',()=>visit('faye'))
+railItem('grid','Tools',()=>visit('tools'))
 function showDocument(r){
  const page=$('#reader')
  page.replaceChildren()
+ page.classList.toggle('intro',!!isIndex(r))
+ if(isIndex(r))return introduction(page,r)
  const actions=document.createElement('div')
  actions.className='actions'
  const parent=library.find(x=>x.id===r.parent)
  if(parent)button(actions,'‹ '+parent.name,()=>visit(parent.id),false)
- if(r.id==='tools'){
-  const list=document.createElement('ul')
-  for(const tool of resources.filter(x=>x.group==='Tools'&&x!==r)){
-   const row=document.createElement('li')
-   const link=document.createElement('a')
-   link.href='#'+tool.id+'/Overview'
-   link.textContent=tool.name
-   row.append(link)
-   list.append(row)
-  }
-  const heading=document.createElement('h2')
-  heading.textContent='Tools'
-  page.append(book(r),heading,list)
-  $('#status').textContent='Tools'
-  $('#file').textContent='/index'
-  return
- }
+
  const download=document.createElement('a')
  blob=URL.createObjectURL(new Blob([r.source],{type:'text/markdown;charset=utf-8'}))
  download.href=blob
@@ -114,7 +172,12 @@ function showDocument(r){
  const body=document.createElement('div')
  // Only generated prose goes through HTML. Prompt blocks stay literal.
  body.innerHTML=r.html
- body.querySelector('img')?.remove()
+ // Normalize decorative Unicode lettering only in the rendered prose.
+ const walker=document.createTreeWalker(body,NodeFilter.SHOW_TEXT)
+ while(walker.nextNode()){
+  const node=walker.currentNode
+  if(!node.parentElement.closest('code,pre'))node.data=node.data.replace(/[\u{1D400}-\u{1D7FF}]/gu,c=>c.normalize('NFKC'))
+ }
  page.append(book(r),actions,body)
  const headings=[...body.querySelectorAll('h1,h2,h3,h4')]
  if(headings.length>5){
@@ -173,22 +236,28 @@ function render(){
  for(const g of groups){
   const list=resources.filter(x=>x.group===g)
   button($('nav'),g,()=>visit(list[0].id),g===r.group)
+  $('nav').lastElementChild.prepend(icon(g))
   const folder=document.createElement('details')
   folder.open=g===r.group
   const label=document.createElement('summary')
-  label.textContent=g.toLowerCase()+'/'
+  label.append(document.createElement('span'))
+  label.firstChild.textContent=g
   folder.append(label)
   function entry(item){
-   button(folder,isIndex(item)?'/index':'▤ '+item.name,()=>visit(item.id),item===r)
+   button(folder,isIndex(item)?'/index':item.name,()=>visit(item.id),item===r)
+   folder.lastElementChild.prepend(icon('file'))
    if(item.parent==='faye-v2')folder.lastElementChild.className+=' child'
-   if(item.id!=="faye-v2"||r.id===item.id||r.parent===item.id){
+   if(search.value||item.id!=="faye-v2"||r.id===item.id||r.parent===item.id){
     for(const child of list.filter(x=>x.parent===item.id))entry(child)
    }
   }
   list.filter(item=>!item.parent).forEach(entry)
   $('#tree').append(folder)
  }
- for(const t of available)button($('#tabs'),t,()=>visit(r.id,t),tab===t)
+ for(const t of available){
+  button($('#tabs'),t,()=>visit(r.id,t),tab===t)
+  $('#tabs').lastElementChild.prepend(icon(t))
+ }
  $('#reader').hidden=!r.html
  $('#overview').hidden=!!r.html||tab!=='Overview'
  $('#page').hidden=tab==='Overview'
@@ -201,6 +270,13 @@ function render(){
  for(const k of ['kind','desc','label','file'])$('#'+k).textContent=r[k]
  $('#title').textContent=r.name.split(' · ')[0]
  $('#guide').onclick=()=>visit(r.id,'Guide')
+ const links=$('#related')
+ links.replaceChildren()
+ for(const [title,url] of related[r.id]||[]){
+  const link=document.createElement('a')
+  link.textContent=title;link.href=url;link.target='_blank';link.rel='noopener noreferrer'
+  links.append(link)
+ }
  $('#status').textContent=r.kind
  const tool=r.id==='clean'
  const sample=document.createElement(tool?'textarea':'pre')
@@ -234,6 +310,7 @@ function render(){
  }
 }
 window.addEventListener('hashchange',()=>{
+ search.value='';search.hidden=true;$('#project').open=true
  render()
  if($('main').getBoundingClientRect().top<0)$('main').scrollIntoView()
 })
