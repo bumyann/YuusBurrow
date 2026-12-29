@@ -1,0 +1,352 @@
+{
+  "version": 1,
+  "revision": 2,
+  "categories": [
+    {
+      "id": "0",
+      "name": "Fanfiction",
+      "symbol": "book",
+      "activities": [
+        {
+          "id": "0-0",
+          "name": "Write the next fic scene",
+          "energy": "Medium"
+        },
+        {
+          "id": "0-1",
+          "name": "Draft dialogue for a fic",
+          "energy": "Low"
+        },
+        {
+          "id": "0-2",
+          "name": "Outline a fic chapter",
+          "energy": "Medium"
+        },
+        {
+          "id": "0-4",
+          "name": "Revise a fic chapter",
+          "energy": "High"
+        }
+      ]
+    },
+    {
+      "id": "oc",
+      "name": "OC writing",
+      "symbol": "pen",
+      "activities": [
+        {
+          "id": "oc1",
+          "name": "Write a scene from an OC’s POV",
+          "energy": "Medium"
+        },
+        {
+          "id": "oc2",
+          "name": "Write an exchange between two OCs",
+          "energy": "Low"
+        },
+        {
+          "id": "oc3",
+          "name": "Plot an OC’s character arc",
+          "energy": "High"
+        },
+        {
+          "id": "oc4",
+          "name": "Rework an OC backstory",
+          "energy": "Medium"
+        }
+      ]
+    },
+    {
+      "id": "1",
+      "name": "Worldbuilding & OCs",
+      "symbol": "globe",
+      "activities": [
+        {
+          "id": "1-0",
+          "name": "Build an OC profile",
+          "energy": "Medium"
+        },
+        {
+          "id": "1-1",
+          "name": "Map an OC relationship",
+          "energy": "Low"
+        },
+        {
+          "id": "1-2",
+          "name": "Describe a location",
+          "energy": "Medium"
+        },
+        {
+          "id": "1-3",
+          "name": "Develop a magic system",
+          "energy": "High"
+        },
+        {
+          "id": "1-4",
+          "name": "Add a timeline event",
+          "energy": "Low"
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "name": "AI roleplay creation",
+      "symbol": "chat",
+      "activities": [
+        {
+          "id": "2-0",
+          "name": "Bot writing",
+          "energy": "High"
+        },
+        {
+          "id": "2-1",
+          "name": "Lorebook writing",
+          "energy": "Medium"
+        },
+        {
+          "id": "2-2",
+          "name": "Persona creation",
+          "energy": "Low"
+        },
+        {
+          "id": "2-3",
+          "name": "Preset development",
+          "energy": "High"
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "name": "Visual arts",
+      "symbol": "art",
+      "activities": [
+        {
+          "id": "3-0",
+          "name": "Sketch an OC",
+          "energy": "Low"
+        },
+        {
+          "id": "3-1",
+          "name": "Illustrate a character card",
+          "energy": "High"
+        },
+        {
+          "id": "3-2",
+          "name": "Draw a page doll",
+          "energy": "Medium"
+        },
+        {
+          "id": "3-3",
+          "name": "Design preset box art",
+          "energy": "Medium"
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "name": "LoreOS",
+      "symbol": "screen",
+      "activities": [
+        {
+          "id": "4-0",
+          "name": "Work on the character workspace",
+          "energy": "High"
+        },
+        {
+          "id": "4-1",
+          "name": "Reproduce a LoreOS bug",
+          "energy": "Low"
+        },
+        {
+          "id": "4-2",
+          "name": "Refine the worldbuilding workflow",
+          "energy": "Medium"
+        },
+        {
+          "id": "4-3",
+          "name": "Try a roleplay interface idea",
+          "energy": "Medium"
+        }
+      ]
+    },
+    {
+      "id": "ext",
+      "name": "Extensions",
+      "symbol": "puzzle",
+      "activities": [
+        {
+          "id": "e1",
+          "name": "Sketch an extension idea",
+          "energy": "Low"
+        },
+        {
+          "id": "e2",
+          "name": "Build an extension feature",
+          "energy": "High"
+        },
+        {
+          "id": "e3",
+          "name": "Test an extension",
+          "energy": "Medium"
+        },
+        {
+          "id": "e4",
+          "name": "Fix an extension bug",
+          "energy": "Medium"
+        }
+      ]
+    },
+    {
+      "id": "5",
+      "name": "Yuu’s Burrow",
+      "symbol": "home",
+      "activities": [
+        {
+          "id": "5-0",
+          "name": "Polish a page layout",
+          "energy": "Medium"
+        },
+        {
+          "id": "5-1",
+          "name": "Write a rambl post",
+          "energy": "Low"
+        },
+        {
+          "id": "5-2",
+          "name": "Document a BurrowLabs preset",
+          "energy": "Medium"
+        },
+        {
+          "id": "5-3",
+          "name": "Update an Aeternum article",
+          "energy": "High"
+        }
+      ]
+    },
+    {
+      "id": "6",
+      "name": "Discord & community",
+      "symbol": "people",
+      "activities": [
+        {
+          "id": "6-0",
+          "name": "Tidy a server channel",
+          "energy": "Low"
+        },
+        {
+          "id": "6-1",
+          "name": "Draft an announcement",
+          "energy": "Low"
+        },
+        {
+          "id": "6-2",
+          "name": "Plan a community event",
+          "energy": "High"
+        },
+        {
+          "id": "6-3",
+          "name": "Make a server graphic",
+          "energy": "Medium"
+        }
+      ]
+    },
+    {
+      "id": "7",
+      "name": "Creative organisation",
+      "symbol": "folder",
+      "activities": [
+        {
+          "id": "7-0",
+          "name": "Sort fic and OC ideas",
+          "energy": "Low"
+        },
+        {
+          "id": "7-1",
+          "name": "Collect character references",
+          "energy": "Low"
+        },
+        {
+          "id": "7-2",
+          "name": "Archive old bot drafts",
+          "energy": "Medium"
+        },
+        {
+          "id": "7-3",
+          "name": "Organise preset versions",
+          "energy": "Medium"
+        }
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "cel",
+      "name": "Celestalis",
+      "links": [
+        "oc1",
+        "oc2",
+        "oc3",
+        "oc4",
+        "1-0",
+        "1-1",
+        "1-2",
+        "1-3",
+        "1-4",
+        "2-0",
+        "2-1",
+        "2-2",
+        "3-0",
+        "3-1",
+        "5-3",
+        "7-0",
+        "7-1"
+      ],
+      "url": ""
+    },
+    {
+      "id": "faye",
+      "name": "FAYEO3",
+      "links": [
+        "2-3",
+        "3-3",
+        "5-2",
+        "7-3"
+      ],
+      "url": ""
+    },
+    {
+      "id": "aet",
+      "name": "Aeternum.net",
+      "links": [
+        "1-2",
+        "1-4",
+        "5-0",
+        "5-3"
+      ],
+      "url": ""
+    },
+    {
+      "id": "labs",
+      "name": "BurrowLabs",
+      "links": [
+        "5-0",
+        "5-2",
+        "3-2"
+      ],
+      "url": ""
+    },
+    {
+      "id": "lore",
+      "name": "LoreOS",
+      "links": [
+        "4-0",
+        "4-1",
+        "4-2",
+        "4-3"
+      ],
+      "url": "https://loreos.net"
+    }
+  ],
+  "weight": false,
+  "history": []
+}
