@@ -31,6 +31,9 @@ def build(name, inventory=None):
             js = js.replace("'burrow-quest-v1'", "'quest-personal-2026-12'")
         html = html.replace('rabbit.png', uri(folder/'rabbit.png','image/png'))
     else:
+        library = (folder/'library.json').read_text().replace('labs/faye.png', uri(folder/'faye.png','image/png'))
+        js = js.replace("await (await fetch('labs/library.json')).json()",
+                        'JSON.parse('+json.dumps(library).replace('<', r'\u003c')+')')
         for path in folder.glob('*.webp'):
             css = css.replace(path.name, uri(path,'image/webp'))
     html = re.sub('<link rel="stylesheet"[^>]*>', '', html)

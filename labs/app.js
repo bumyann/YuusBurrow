@@ -1,25 +1,41 @@
 const $=s=>document.querySelector(s)
 const root=document.documentElement
+const github='https://github.com/bumyann/'
+function seasoning(platform){
+ const url=github+platform+'-Saucepan-Seasoning'
+ const lumi=platform==='Lumiverse'
+ return {id:'seasoning-'+platform.toLowerCase(),group:'Tools',name:'Saucepan Seasoning · '+platform,
+  cover:'Saucepan Seasoning',kind:platform+' extension',
+  desc:'Steer the next reply in '+platform+' with instructions for pacing, length and narration, or use Write for Me to draft your turn.',
+  url,action:'View on GitHub',label:'Install URL',sample:url,file:platform,
+  guide:'Copy the install URL. In '+platform+', open Extensions → Install Extension and paste the URL. '+
+   (lumi?'Enable the extension, review its permissions and open a chat. Look above the message box for the toolbar.':'Click Save, then enable Saucepan Seasoning in the Extensions list.')}
+}
+const library=await (await fetch('labs/library.json')).json()
 const resources=[
+ ...library.filter(x=>x.group==='Prompts'),
  {id:'faye',group:'Prompts',name:'FAYEO3',kind:'Preset preview',
   desc:'Meet Faye, part narrator, part companion and very nosy AO3 reader. My modular roleplay preset is still waiting for its public release here.',
   sample:'[Scene notes]\nPoint of view —\nWhat changed last turn —\nWhat should stay a mystery —',
   label:'Companion worksheet',file:'scene-notes.txt',
   guide:'Copy these scene notes into your writing workspace. Fill in the viewpoint, the last meaningful change and one detail the narrator should hold back. This download contains only the worksheet.',
   log:'The preset has no published build here yet. The scene notes are available separately.'},
+ {id:'loreos',group:'Tools',name:'LoreOS',kind:'Creative workspace',
+  desc:'Keep characters, lorebooks, prompts, presets and notes together in your browser. No account required. Your work stays on your device.',
+  url:'https://loreos.net/',action:'Open LoreOS',label:'Workspace link',sample:'https://loreos.net/',file:'Web app',
+  guide:'Open LoreOS in the browser where you want to keep your work. Back up your library before clearing browser data or switching devices.'},
+ {id:'lumilauncher',group:'Tools',name:'LumiLauncher',cover:'Lumi Launcher',kind:'Windows launcher',
+  desc:'Start, stop and update your local Lumiverse installation without opening PowerShell.',
+  url:github+'LumiLauncher/releases',action:'Get LumiLauncher',label:'Setup & source',sample:github+'LumiLauncher',file:'Windows',
+  guide:'Install Lumiverse first. Download the latest installer from Releases, run it and choose Launch. Follow any first-run prompts. Install Git for Windows if you want to update Lumiverse from the launcher.'},
+ seasoning('Lumiverse'),
+ seasoning('SillyTavern'),
  {id:'clean',group:'Tools',name:'Text tidy',kind:'Local utility',
   desc:'Clean up spaces and extra blank lines in pasted dialogue or notes. Everything stays in this tab.',
   sample:'',file:'clean-notes.txt',label:'Paste your notes',
   guide:'Paste text into Overview. Copy or download to trim trailing spaces and reduce three or more line breaks to two. Paragraph breaks and indentation stay intact.',
   log:'First edition · Local plain-text cleanup, clipboard copy and text download.'},
- {id:'card',group:'Templates',name:'Character card',kind:'Writing template',
-  desc:'Give a character a voice, a contradiction and a reason to walk into the opening scene.',
-  label:'Card outline',sample:'Name —\nRole —\nWhat they want —\nWhat they hide —\nVoice and habits —\nRelationships —\nOpening scene —\nExample dialogue —',
-  file:'character-card.txt',guide:'Start with one thing the character wants. Write a line of dialogue where they try to get it without asking directly. Use that line to refine their voice.',log:'First edition · Plain-text character outline.'},
- {id:'lore',group:'Templates',name:'Lorebook',kind:'Writing template',
-  desc:'A small reference sheet for a place, faction, object or rule of your world.',
-  label:'Entry outline',sample:'Entry title —\nKeywords and aliases —\nWhat everyone knows —\nWhat only a few know —\nExceptions —\nRelated entries —',
-  file:'lorebook-entry.txt',guide:'Use a separate entry for each topic. Add names and common aliases as keywords. Keep public knowledge separate from secrets when moving the entry into your roleplay tool.',log:'First edition · Plain-text lore entry with keyword and reference fields.'}
+ ...library.filter(x=>x.group==='Templates')
 ]
 function theme(value){
  root.dataset.theme=value
@@ -51,10 +67,75 @@ function visit(id,tab='Overview'){
  browse(false)
  location.hash=id+'/'+tab
 }
+function showDocument(r){
+ const page=$('#reader')
+ page.replaceChildren()
+ const actions=document.createElement('div')
+ actions.className='actions'
+ const parent=library.find(x=>x.id===r.parent)
+ if(parent)button(actions,'‹ '+parent.name,()=>visit(parent.id),false)
+ const download=document.createElement('a')
+ blob=URL.createObjectURL(new Blob([r.source],{type:'text/markdown;charset=utf-8'}))
+ download.href=blob
+ download.download=r.id+'.md'
+ download.textContent='↓ Markdown'
+ actions.append(download)
+ const body=document.createElement('div')
+ // Only generated prose goes through HTML. Prompt blocks stay literal.
+ body.innerHTML=r.html
+ page.append(actions,body)
+ const headings=[...body.querySelectorAll('h1,h2,h3,h4')]
+ if(headings.length>5){
+  const jump=document.createElement('select')
+  jump.ariaLabel='Jump to section'
+  jump.add(new Option('Jump to section…',''))
+  headings.forEach((h,i)=>jump.add(new Option(h.textContent,i)))
+  jump.onchange=()=>{
+   if(jump.value==='')return
+   const heading=headings[jump.value]
+   heading.tabIndex=-1
+   heading.focus()
+   heading.scrollIntoView()
+   jump.value=''
+  }
+  actions.append(jump)
+ }
+ for(const p of body.querySelectorAll('p')){
+  const marker=p.textContent.match(/^BURROWBLOCK(\d+)$/)
+  if(!marker)continue
+  const text=r.blocks[Number(marker[1])-1]
+  const box=document.createElement('div'),bar=document.createElement('div')
+  box.className='snippet'
+  const pre=document.createElement('pre')
+  pre.tabIndex=0
+  pre.textContent=text
+  bar.append('Block '+marker[1])
+  const copy=document.createElement('button')
+  copy.textContent='Copy'
+  copy.onclick=async()=>{
+   try{
+    await navigator.clipboard.writeText(text)
+    copy.textContent='Copied ♡'
+    setTimeout(()=>copy.textContent='Copy',1600)
+   }catch{
+    window.getSelection().selectAllChildren(pre)
+    copy.textContent='Selected · copy manually'
+   }
+  }
+  bar.append(copy)
+  box.append(bar,pre)
+  p.replaceWith(box)
+ }
+ $('#status').textContent=r.group
+ $('#file').textContent=download.download
+}
 function render(){
+ if(blob)URL.revokeObjectURL(blob)
+
  const [id,part]=location.hash.slice(1).split('/')
- const r=resources.find(x=>x.id===id)||resources[0]
- const tab=tabs.includes(part)?part:'Overview'
+ const r=resources.find(x=>x.id===({card:"standalone-character-card",lore:"general-lorebook-entries"}[id]||id))||resources[0]
+ const available=r.html?['Overview']:r.log?tabs:tabs.slice(0,2)
+ const tab=available.includes(part)?part:'Overview'
  document.title=r.name+' · BurrowLabs'
  for(const sel of ['nav','#tree','#tabs'])$(sel).replaceChildren()
  for(const g of groups){
@@ -65,18 +146,25 @@ function render(){
   const label=document.createElement('summary')
   label.textContent=g.toLowerCase()+'/'
   folder.append(label)
-  for(const item of list)button(folder,'▤ '+item.name,()=>visit(item.id),item===r)
+  function entry(item){
+   button(folder,'▤ '+item.name,()=>visit(item.id),item===r)
+   if(item.parent==='faye-v2')folder.lastElementChild.className+=' child'
+   for(const child of list.filter(x=>x.parent===item.id))entry(child)
+  }
+  list.filter(item=>!item.parent).forEach(entry)
   $('#tree').append(folder)
  }
- for(const t of tabs)button($('#tabs'),t,()=>visit(r.id,t),tab===t)
- $('#overview').hidden=tab!=='Overview'
+ for(const t of available)button($('#tabs'),t,()=>visit(r.id,t),tab===t)
+ $('#reader').hidden=!r.html
+ $('#overview').hidden=!!r.html||tab!=='Overview'
  $('#page').hidden=tab==='Overview'
  $('#page').replaceChildren()
+ if(r.html)return showDocument(r)
  for(const [tag,text] of [['h2',r.name+' / '+tab],['p',tab==='Guide'?r.guide:r.log]]){
   const node=document.createElement(tag);node.textContent=text;$('#page').append(node)
  }
- $('#box b').textContent=r.name
- $('#box').style.filter='hue-rotate('+resources.indexOf(r)*55+'deg)'
+ $('#box b').textContent=r.cover||r.name
+ $('#box').style.filter='hue-rotate('+(r.url?resources:resources.filter(x=>!x.url)).indexOf(r)*55+'deg)'
  for(const k of ['kind','desc','label','file'])$('#'+k).textContent=r[k]
  $('#title').textContent=r.name
  $('#guide').onclick=()=>visit(r.id,'Guide')
@@ -91,9 +179,17 @@ function render(){
  const content=()=>tool?draft.replace(/[ \t]+$/gm,'').replace(/\n{3,}/g,'\n\n'):r.sample
  function refresh(){
   if(tool)draft=sample.value
-  URL.revokeObjectURL(blob)
-  blob=URL.createObjectURL(new Blob([content()],{type:'text/plain;charset=utf-8'}))
   const a=$('#download')
+  if(r.url){
+   a.removeAttribute('download')
+   a.href=r.url;a.target='_blank';a.rel='noopener noreferrer'
+   a.textContent=r.action+' ↗'
+   $('#copy').disabled=false
+   return
+  }
+  a.removeAttribute('target')
+  a.removeAttribute('rel')
+  blob=URL.createObjectURL(new Blob([content()],{type:'text/plain;charset=utf-8'}))
   a.download=r.file;a.href=blob
   a.textContent=tool?'↓ Save clean text':r.id==='faye'?'↓ Get worksheet':'↓ Get template'
   $('#copy').disabled=!content()
@@ -104,5 +200,8 @@ function render(){
   catch{if(tool)sample.select();$('#status').textContent='Clipboard unavailable · use download'}
  }
 }
-window.addEventListener('hashchange',render)
+window.addEventListener('hashchange',()=>{
+ render()
+ if($('main').getBoundingClientRect().top<0)$('main').scrollIntoView()
+})
 render()

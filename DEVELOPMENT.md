@@ -24,3 +24,11 @@ burrowlabs.html uses labs/app.js for collections and hash navigation. FAYEO3 off
 ## Editorial workflow
 
 Use Simulation Terminal in Notion as the source for Aeternum changes. Review an authorized export or connected page and publish only approved public excerpts. The site has no automatic sync or separate lore editor. Keep private links and credentials out of GitHub Pages. Owner publishing remains separate future work.
+
+### BurrowLabs Notion import
+
+From the project root, run `python3 tools/import_labs.py /path/to/export.zip` with Pandoc installed. The importer expects the December 2026 export structure. Review any changed paths, assets and page hierarchy before replacing the generated library. Keep the ZIP outside the site.
+
+The browser reads labs/library.json and labs/faye.png. Each page contains its Markdown body for download, rendered prose and separate literal blocks for display and copying. Front matter stays out of downloads. The two unresolved Notion anchors stay in the private export. The Persona Lorebook page is intentionally unfinished. Review mature prompt material before publishing to a public audience.
+
+Check both versions via #faye-v1/Overview and #faye-v2/Overview, including the five child links under V2. Confirm that each page's pre elements match the fenced text including trailing newlines. Regenerate offline previews after changes.
