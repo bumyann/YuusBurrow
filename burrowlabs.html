@@ -1,12 +1,14 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="labs/pixel/bunny-mascot.png">
 <title>BurrowLabs · Yuu’s Burrow</title>
 <link rel="stylesheet" href="fonts/type.css">
 <link rel="stylesheet" href="labs/style.css">
 </head><body>
-<header><a href="index.html">‹ Yuu’s Burrow</a><nav aria-label="Collections"></nav><button id="theme" aria-label="Switch theme"></button></header>
-<div class="scene"><h1>BurrowLabs</h1><strong>✦ creative software library ✦</strong></div>
+<header><a aria-label="Home · Yuu’s Burrow" href="index.html">BurrowLabs</a><nav aria-label="Collections"></nav><button id="theme" aria-label="Switch theme"></button></header>
+<div class="scene"><i class="vines"></i><i class="books"></i><i class="nap"></i>
+<h1 aria-label="BurrowLabs"></h1><strong>C / Retro software repository</strong></div>
 <main>
 <div class="tabs"><button id="browse" aria-expanded="false">Files</button><div id="tabs"></div></div>
 <div class="workspace">
@@ -14,7 +16,7 @@
 <article>
 <section id="reader" hidden></section>
 <div id="overview">
-<div class="shelf"><div id="box"><b></b><small>BURROWLABS</small></div></div>
+<div class="shelf"><div class="book" aria-hidden="true"><b></b><i></i></div></div>
 <div class="details"><small id="kind"></small><h2 id="title"></h2><p id="desc"></p>
 <div class="actions"><a id="download"></a><button id="guide">Guide ↗</button></div>
 <div class="snippet"><div><b id="label"></b><button id="copy">Copy</button></div><pre id="sample"></pre></div></div>
@@ -24,5 +26,5 @@
 </div>
 <div class="bar"><span>⑂ main</span><span id="status" role="status"></span><span id="file"></span></div>
 </main>
-<footer><span>(\_/)</span>Thanks for visiting ♡</footer>
+<footer>— Thanks for visiting ♡ —</footer>
 <script type="module" src="labs/app.js"></script></body></html>

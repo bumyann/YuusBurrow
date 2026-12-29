@@ -20,6 +20,7 @@ const resources=[
   label:'Companion worksheet',file:'scene-notes.txt',
   guide:'Copy these scene notes into your writing workspace. Fill in the viewpoint, the last meaningful change and one detail the narrator should hold back. This download contains only the worksheet.',
   log:'The preset has no published build here yet. The scene notes are available separately.'},
+ {id:'tools',group:'Tools',name:'Tools index',html:'<h1>Tools</h1>'},
  {id:'loreos',group:'Tools',name:'LoreOS',kind:'Creative workspace',
   desc:'Keep characters, lorebooks, prompts, presets and notes together in your browser. No account required. Your work stays on your device.',
   url:'https://loreos.net/',action:'Open LoreOS',label:'Workspace link',sample:'https://loreos.net/',file:'Web app',
@@ -67,6 +68,19 @@ function visit(id,tab='Overview'){
  browse(false)
  location.hash=id+'/'+tab
 }
+const isIndex=r=>r.html&&!r.parent
+function book(r){
+ const shelf=$('#overview .shelf').cloneNode(true)
+ const box=shelf.querySelector('.book')
+ const title=isIndex(r)?'/index':r.name
+ const spine=box.querySelector('b')
+ spine.textContent=title
+ spine.style.fontSize=Math.min(12,170/title.length)+'cqw'
+ box.dataset.art=r.id.startsWith('seasoning-')?'seasoning':
+  r.group==='Templates'||r.id==='clean'?'writing':
+  r.group==='Prompts'&&r.id!=='faye'?'prompts':r.id
+ return shelf
+}
 function showDocument(r){
  const page=$('#reader')
  page.replaceChildren()
@@ -74,6 +88,23 @@ function showDocument(r){
  actions.className='actions'
  const parent=library.find(x=>x.id===r.parent)
  if(parent)button(actions,'‹ '+parent.name,()=>visit(parent.id),false)
+ if(r.id==='tools'){
+  const list=document.createElement('ul')
+  for(const tool of resources.filter(x=>x.group==='Tools'&&x!==r)){
+   const row=document.createElement('li')
+   const link=document.createElement('a')
+   link.href='#'+tool.id+'/Overview'
+   link.textContent=tool.name
+   row.append(link)
+   list.append(row)
+  }
+  const heading=document.createElement('h2')
+  heading.textContent='Tools'
+  page.append(book(r),heading,list)
+  $('#status').textContent='Tools'
+  $('#file').textContent='/index'
+  return
+ }
  const download=document.createElement('a')
  blob=URL.createObjectURL(new Blob([r.source],{type:'text/markdown;charset=utf-8'}))
  download.href=blob
@@ -83,7 +114,8 @@ function showDocument(r){
  const body=document.createElement('div')
  // Only generated prose goes through HTML. Prompt blocks stay literal.
  body.innerHTML=r.html
- page.append(actions,body)
+ body.querySelector('img')?.remove()
+ page.append(book(r),actions,body)
  const headings=[...body.querySelectorAll('h1,h2,h3,h4')]
  if(headings.length>5){
   const jump=document.createElement('select')
@@ -127,13 +159,13 @@ function showDocument(r){
   p.replaceWith(box)
  }
  $('#status').textContent=r.group
- $('#file').textContent=download.download
+ $('#file').textContent=isIndex(r)?'/index':download.download
 }
 function render(){
  if(blob)URL.revokeObjectURL(blob)
 
  const [id,part]=location.hash.slice(1).split('/')
- const r=resources.find(x=>x.id===({card:"standalone-character-card",lore:"general-lorebook-entries"}[id]||id))||resources[0]
+ const r=resources.find(x=>x.id===({card:"standalone-character-card",lore:"general-lorebook-entries"}[id]||id))||resources.find(x=>x.id==='faye')
  const available=r.html?['Overview']:r.log?tabs:tabs.slice(0,2)
  const tab=available.includes(part)?part:'Overview'
  document.title=r.name+' · BurrowLabs'
@@ -147,9 +179,11 @@ function render(){
   label.textContent=g.toLowerCase()+'/'
   folder.append(label)
   function entry(item){
-   button(folder,'▤ '+item.name,()=>visit(item.id),item===r)
+   button(folder,isIndex(item)?'/index':'▤ '+item.name,()=>visit(item.id),item===r)
    if(item.parent==='faye-v2')folder.lastElementChild.className+=' child'
-   for(const child of list.filter(x=>x.parent===item.id))entry(child)
+   if(item.id!=="faye-v2"||r.id===item.id||r.parent===item.id){
+    for(const child of list.filter(x=>x.parent===item.id))entry(child)
+   }
   }
   list.filter(item=>!item.parent).forEach(entry)
   $('#tree').append(folder)
@@ -163,10 +197,9 @@ function render(){
  for(const [tag,text] of [['h2',r.name+' / '+tab],['p',tab==='Guide'?r.guide:r.log]]){
   const node=document.createElement(tag);node.textContent=text;$('#page').append(node)
  }
- $('#box b').textContent=r.cover||r.name
- $('#box').style.filter='hue-rotate('+(r.url?resources:resources.filter(x=>!x.url)).indexOf(r)*55+'deg)'
+ $('#overview .shelf').replaceWith(book(r))
  for(const k of ['kind','desc','label','file'])$('#'+k).textContent=r[k]
- $('#title').textContent=r.name
+ $('#title').textContent=r.name.split(' · ')[0]
  $('#guide').onclick=()=>visit(r.id,'Guide')
  $('#status').textContent=r.kind
  const tool=r.id==='clean'

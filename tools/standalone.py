@@ -34,8 +34,10 @@ def build(name, inventory=None):
         library = (folder/'library.json').read_text().replace('labs/faye.png', uri(folder/'faye.png','image/png'))
         js = js.replace("await (await fetch('labs/library.json')).json()",
                         'JSON.parse('+json.dumps(library).replace('<', r'\u003c')+')')
-        for path in folder.glob('*.webp'):
-            css = css.replace(path.name, uri(path,'image/webp'))
+        for path in (folder/'pixel').glob('*.png'):
+            data = uri(path,'image/png')
+            css = css.replace('pixel/'+path.name,data)
+            html = html.replace(str(path),data)
     html = re.sub('<link rel="stylesheet"[^>]*>', '', html)
     html = re.sub('<a href="[^"]*">[^<]*Yuu’s Burrow</a>', '<span>Offline</span>', html)
     html = html.replace('</head>', '<style>'+fonts+css+'</style><!--'+licenses+'--></head>')
