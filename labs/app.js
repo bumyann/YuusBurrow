@@ -74,8 +74,13 @@ function book(r){
  const box=shelf.querySelector('.book')
  const title=isIndex(r)?'Index':r.name
  const spine=box.querySelector('b')
- spine.textContent=title
- spine.style.fontSize=Math.min(12,170/title.length)+'cqw'
+ const lines=title.length>18 ? title.split(' ').reduce((best,_,i,words)=>{
+  if(!i)return best
+  const split=[words.slice(0,i).join(' '),words.slice(i).join(' ')]
+  return Math.max(...split.map(x=>x.length))<Math.max(...best.map(x=>x.length))?split:best
+ },[title]):[title]
+ spine.textContent=lines.join('\n')
+ spine.style.fontSize=Math.min(lines.length===2?6.6:12,140/Math.max(...lines.map(x=>x.length)))+'cqw'
  box.dataset.art=r.id.startsWith('seasoning-')?'seasoning':
   r.group==='Templates'||r.id==='clean'?'writing':
   r.group==='Prompts'&&r.id!=='faye'?'prompts':r.id
@@ -183,6 +188,14 @@ function showDocument(r){
   if(!node.parentElement.closest('code,pre'))node.data=node.data.replace(/[\u{1D400}-\u{1D7FF}]/gu,c=>c.normalize('NFKC'))
  }
  page.append(book(r),actions,body)
+ if(r.id==='faye-v2'){
+  button(actions,'Prebuilt Sets',()=>{
+   const heading=body.querySelector('#prebuilt-sets')
+   heading.tabIndex=-1
+   heading.focus()
+   heading.scrollIntoView()
+  },false)
+ }
  const headings=[...body.querySelectorAll('h1,h2,h3,h4')]
  if(headings.length>5){
   const jump=document.createElement('select')
@@ -208,7 +221,7 @@ function showDocument(r){
   const pre=document.createElement('pre')
   pre.tabIndex=0
   pre.textContent=text
-  bar.append('Block '+marker[1])
+  bar.append(r.setType ? (marker[1]==='1'?r.setType:'Adult Assurance') : 'Block '+marker[1])
   const copy=document.createElement('button')
   copy.textContent='Copy'
   copy.onclick=async()=>{
@@ -252,7 +265,16 @@ function render(){
    folder.lastElementChild.prepend(icon('file'))
    if(item.parent==='faye-v2')folder.lastElementChild.className+=' child'
    if(search.value||item.id!=="faye-v2"||r.id===item.id||r.parent===item.id){
-    for(const child of list.filter(x=>x.parent===item.id))entry(child)
+    let previousType
+    for(const child of list.filter(x=>x.parent===item.id)){
+     if(child.setType && child.setType!==previousType && !search.value){
+      const heading=document.createElement('h3')
+      heading.textContent=child.setType+'s'
+      folder.append(heading)
+      previousType=child.setType
+     }
+     entry(child)
+    }
    }
   }
   list.filter(item=>!item.parent).forEach(entry)
