@@ -21,6 +21,11 @@ for doc in docs:
     routes.setdefault(path, Path(path).stem)
 assert len(set(routes.values())) == len(docs) == manifest['page_count']
 asset = manifest['assets'][0]['path']
+def public_titles(text):
+    for version in ('V1', 'V2'):
+        text = text.replace(f'F.A.Y.E. Advanced Prompts {version}.', f'F.A.Y.E. OS Advanced Prompts {version}')
+    return text
+
 pages = []
 for doc in docs:
     path = doc['path']
@@ -45,7 +50,11 @@ for doc in docs:
     html = subprocess.check_output(['pandoc','-f','gfm-raw_html','-t','html5','--wrap=none'],
                                    input=prose, text=True)
     assert html.count('<p>BURROWBLOCK') == len(blocks)
-    name = doc['title'] if doc['parent_path'] else group+' index'
+    if route in ('faye-v1', 'faye-v2', 'prompts'):
+        heading, separator, rest = body.partition('\n')
+        body = public_titles(body) if route == 'prompts' else public_titles(heading) + separator + rest
+        html = public_titles(html)
+    name = public_titles(doc['title']) if doc['parent_path'] else group+' index'
     pages.append(dict(id=route, name=name, group=group, parent=routes.get(doc['parent_path']),
                       html=html, blocks=blocks, source=re.sub(r'<!-- Notion .*? -->', '', body)))
 Path('labs/library.json').write_text(json.dumps(pages, ensure_ascii=False, indent=2)+'\n')
